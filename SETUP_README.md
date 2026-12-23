@@ -1,51 +1,36 @@
-# PBP CPA — Website Lead Capture Setup
+# PBP Website — Premium Redesign + Lead Automation
 
-This connects the current website inquiry form to the Google Spreadsheet supplied in chat.
+## Website design update
+This package applies the agreed premium corporate direction:
+- Deep navy foundation
+- Emerald-green accents
+- White and soft-gray surfaces
+- Cleaner cards, buttons, spacing, and typography
+- Responsive mobile layout retained
 
-## What happens when someone submits the form
-1. The website sends the form fields to a Google Apps Script Web App.
-2. Apps Script appends a row to the `Website Leads` tab.
-3. Each inquiry receives a unique Lead ID and `NEW` status.
-4. An email notification is sent to `pbpacctgandtaxservices@gmail.com`.
-5. The email includes the sender's details and message, with the visitor's email set as Reply-To.
+Existing service descriptions, process, contact details, and contact form fields are retained. Unverified business counts, fabricated testimonials, and temporary stock-photo placeholders were removed.
 
-## Spreadsheet columns
-Submitted At | Lead ID | Full Name | Email | Phone / Viber | Service Needed | Business Details / Message | Lead Status | Follow-up Date | Internal Notes | Website Source
+## Files to upload to the GitHub Pages repository
+Upload/replace these three website files in the same folder:
+- `index.html`
+- `style.css`
+- `script.js`
 
-## Setup
+Keep `Code.gs` in Google Apps Script only. Do not upload it as a website page.
 
-### 1. Create the Apps Script project
-1. Sign in to the Google account that has Editor access to your spreadsheet.
-2. Open https://script.google.com/ and create a project named `PBP Website Lead Capture`.
-3. Replace the contents of `Code.gs` with the supplied `Code.gs`.
+## Lead automation setup
+1. Open Google Apps Script and create a project.
+2. Paste the contents of `Code.gs`.
+3. Run `setupLeadSheet()` once and approve the requested Google permissions.
+4. Deploy as a Web App: Execute as **Me**, access **Anyone**.
+5. Copy the deployed Web App URL ending in `/exec`.
+6. Open `script.js` and replace `PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE` in `LEAD_ENDPOINT` with that URL.
+7. Commit the updated `script.js` to GitHub.
 
-### 2. Authorize and create the sheet tab
-1. Select `setupLeadSheet` in the function selector.
-2. Click Run and approve the requested Google permissions.
-3. Confirm that `Website Leads` appears in your spreadsheet.
+The spreadsheet ID and notification email are configured in `Code.gs` using the details supplied in the conversation. The form is not live until the Web App is deployed and the endpoint is inserted.
 
-### 3. Deploy the Web App
-1. Click Deploy → New deployment.
-2. Select Web app.
-3. Execute as: Me.
-4. Who has access: Anyone.
-5. Deploy, authorize if prompted, and copy the Web App URL ending in `/exec`.
+## Publish
+Replace the existing repository files with the three website files. After committing, allow GitHub Pages a short time to rebuild. On mobile, refresh the page; if the old design remains, open the site in a private/incognito tab to bypass cached files.
 
-### 4. Connect the website
-1. Open `script.js`.
-2. Replace `PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE` with the copied URL, keeping the quotation marks.
-3. Upload the updated `index.html`, `style.css`, and `script.js` to your GitHub Pages repository.
-
-### 5. Test
-Submit a test inquiry and verify both:
-- A new row appears in `Website Leads`.
-- An email arrives at `pbpacctgandtaxservices@gmail.com`.
-
-## Important limitations and security
-- The public form uses a cross-origin `no-cors` POST. The browser cannot read the Apps Script response. Its success message means the request was handed off, not independently confirmed as saved. Complete the test above before publishing.
-- If notification email fails after the row is saved, the lead remains in the sheet. Check Apps Script → Executions for errors.
-- The Web App must allow public access for anonymous website visitors. Keep ownership of the Apps Script project private.
-- A hidden honeypot field and short repeat-submit throttle provide basic spam resistance, not full bot protection.
-- Do not request passwords, government ID numbers, or other unnecessary sensitive data in the inquiry form.
-
-The existing visual styling is retained in this integration package; the navy-and-emerald UI redesign can be applied without changing the lead-capture workflow.
+## Important
+The form uses a browser `no-cors` request, so the browser cannot verify the Apps Script response. After deployment, submit a test inquiry and confirm that it appears in the `Website Leads` sheet and that the notification email arrives.
