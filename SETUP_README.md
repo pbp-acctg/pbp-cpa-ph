@@ -34,3 +34,31 @@ Replace the existing repository files with the three website files. After commit
 
 ## Important
 The form uses a browser `no-cors` request, so the browser cannot verify the Apps Script response. After deployment, submit a test inquiry and confirm that it appears in the `Website Leads` sheet and that the notification email arrives.
+
+
+## New content sections: testimonials, gallery, and videos
+The revised website now includes three additional sections in the navigation:
+- **Testimonials:** three clearly marked placeholder cards. Replace them only with genuine client feedback and obtain permission before publishing names, business names, logos, or quotes. Remove unused cards.
+- **Gallery:** three illustrative graphic panels for bookkeeping, financial reporting, and tax compliance. They are not actual client work. Replace the panels with your own approved images if desired. Sanitize screenshots and remove client names, TINs, bank details, balances, and other confidential information.
+- **Marketing videos:** three non-playable video placeholders for an introduction, bookkeeping explainer, and tax-compliance tips.
+
+### Add YouTube videos
+When you have a YouTube video, copy its video ID from the URL. For example, in `https://www.youtube.com/watch?v=AbCd1234`, the ID is `AbCd1234`. In `index.html`, replace each `.video-placeholder` block with an iframe using your own ID, for example:
+
+```html
+<div class="video-embed">
+  <iframe src="https://www.youtube-nocookie.com/embed/AbCd1234"
+    title="PBP CPA video" loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen></iframe>
+</div>
+```
+
+Add this CSS if you use the iframe:
+
+```css
+.video-embed{aspect-ratio:16/9;background:#0B1F35;}
+.video-embed iframe{width:100%;height:100%;border:0;display:block;}
+```
+
+The placeholders are intentionally not presented as real testimonials, photos, or videos. The website lead automation setup remains unchanged and still requires Apps Script deployment and the `/exec` URL.
