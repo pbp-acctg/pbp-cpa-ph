@@ -55,56 +55,52 @@ const io = new IntersectionObserver((entries) => {
 
 revealTargets.forEach(el => io.observe(el));
 
-// Contact form — Google Sheets lead capture + email notification
-// Paste your deployed Google Apps Script Web App URL below.
-const LEAD_ENDPOINT = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
-
+// Get a Quote form -> existing PBP CRM PROSPECTS workflow
 const form = document.getElementById('quoteForm');
 const formNote = document.getElementById('formNote');
-const submitButton = form.querySelector('button[type="submit"]');
+const quoteSubmit = document.getElementById('quoteSubmit');
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!form.reportValidity()) return;
+if (form) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-  // Spam honeypot: genuine visitors leave this hidden field blank.
-  if (form.elements.website && form.elements.website.value.trim() !== '') return;
+    const endpoint = window.PBP_APPS_SCRIPT_URL || '';
+    if (!endpoint || endpoint.includes('PASTE_YOUR_DEPLOYED')) {
+      formNote.textContent = 'The quote form is not connected yet. Please contact PBP directly while setup is completed.';
+      formNote.style.color = '#b45309';
+      return;
+    }
 
-  if (!LEAD_ENDPOINT.startsWith('https://script.google.com/macros/s/')) {
-    formNote.textContent = 'The inquiry form is not connected yet. Please email pbpacctgandtaxservices@gmail.com directly.';
-    formNote.style.color = '#B45309';
-    return;
-  }
+    const data = new FormData(form);
+    const params = new URLSearchParams();
+    for (const [key, value] of data.entries()) params.append(key, value);
+    params.set('leadSource', 'Website - Get a Quote');
+    params.set('marketingConsent', 'no');
 
-  const formData = new FormData(form);
-  const payload = new URLSearchParams();
-  ['name', 'email', 'phone', 'service', 'message', 'website'].forEach((key) => {
-    payload.set(key, String(formData.get(key) || '').trim());
+    quoteSubmit.disabled = true;
+    quoteSubmit.textContent = 'Submitting...';
+    formNote.textContent = 'Submitting your inquiry...';
+    formNote.style.color = '';
+
+    try {
+      // Apps Script ContentService is cross-origin; no-cors sends the form
+      // without requiring public access to the spreadsheet.
+      await fetch(endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: params.toString()
+      });
+
+      form.reset();
+      formNote.textContent = 'Thank you! Your inquiry has been submitted. PBP will review your request and get in touch.';
+      formNote.style.color = '#166534';
+    } catch (err) {
+      formNote.textContent = 'We could not submit your inquiry. Please email pbpacctgandtaxservices@gmail.com directly.';
+      formNote.style.color = '#b45309';
+    } finally {
+      quoteSubmit.disabled = false;
+      quoteSubmit.textContent = 'Request a Proposal';
+    }
   });
-  payload.set('source', window.location.href);
-
-  submitButton.disabled = true;
-  submitButton.textContent = 'Sending...';
-  formNote.textContent = 'Sending your inquiry...';
-  formNote.style.color = '#5B665F';
-
-  try {
-    // Apps Script is cross-origin. no-cors permits a simple form-encoded POST,
-    // but the browser cannot inspect the returned server response.
-    await fetch(LEAD_ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors',
-      body: payload
-    });
-
-    form.reset();
-    formNote.textContent = 'Thank you! Your inquiry has been submitted. PBP CPA will get back to you as soon as possible.';
-    formNote.style.color = '#15803D';
-  } catch (error) {
-    formNote.textContent = 'We could not submit your inquiry. Please email pbpacctgandtaxservices@gmail.com directly.';
-    formNote.style.color = '#B45309';
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = 'Request a Proposal';
-  }
-});
+}
