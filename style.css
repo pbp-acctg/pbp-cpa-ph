@@ -1143,3 +1143,25 @@ h1,h2,h3{letter-spacing:-0.01em;}
   .ledger-row .ledger-chevron{grid-column:2;grid-row:2;}
   .ledger-row .ledger-detail{grid-column:1/-1;grid-row:3;}
 }
+
+/* Service photos (the drawing shows until a photo is added) */
+.ledger-row .svc-photo{aspect-ratio:2/1;object-fit:cover;align-self:start;}
+.ledger-row:has(.svc-photo) svg.svc-art{display:none;}
+
+/* Feedback, FAQ, mobile contact bar */
+.testimonials{background:var(--ivory);}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;}
+.quote{margin:0 0 32px;padding:24px;background:#fff;border-top:3px solid var(--forest);}
+.quote blockquote{margin:0 0 14px;font:600 1.15rem/1.5 var(--display);}
+.feedback-invite{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;}
+.feedback-invite p{margin:0;}
+.faq .wrap{max-width:820px;}
+.faq details{border-bottom:1px solid var(--ivory-line);}
+.faq summary{cursor:pointer;padding:18px 0;font-weight:700;}
+.mobile-bar{display:none;}
+@media (max-width:720px){
+  body{padding-bottom:72px;}
+  .mobile-bar{display:grid;grid-template-columns:1fr 2fr;gap:8px;position:fixed;bottom:0;left:0;right:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ivory-line);}
+  .mobile-bar a{text-align:center;padding:12px;border:1px solid var(--forest);border-radius:4px;text-decoration:none;font-weight:700;}
+  .mobile-bar a:last-child{background:var(--forest);color:#fff;}
+}
